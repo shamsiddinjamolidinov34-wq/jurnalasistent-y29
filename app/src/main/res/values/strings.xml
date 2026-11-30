@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Jurnal Asistent</string>
+    <string name="accessibility_service_description">Ko'zi ojiz o'qituvchilar uchun brauzerda kundalik baholarini ovoz ko'tarish tugmasi orqali qulay va xatosiz qo'yish yordamchisi.</string>
+</resources>

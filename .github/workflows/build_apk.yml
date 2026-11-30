@@ -1,0 +1,42 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodi yuklab olish
+        uses: actions/checkout@v4
+
+      - name: JDK 17 o'rnatish
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Android SDK o'rnatish
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle 8.7 o'rnatish va APK yig'ish
+        run: |
+          GRADLE_VERSION=8.7
+          GRADLE_ZIP="gradle-${GRADLE_VERSION}-bin.zip"
+          GRADLE_DIR="$HOME/.gradle/wrapper/dists/gradle-${GRADLE_VERSION}-bin/manual"
+          mkdir -p "$GRADLE_DIR"
+          curl -fsSL "https://services.gradle.org/distributions/${GRADLE_ZIP}" -o "/tmp/${GRADLE_ZIP}"
+          unzip -q "/tmp/${GRADLE_ZIP}" -d "$GRADLE_DIR"
+          LAUNCHER_JAR=$(find "$GRADLE_DIR" -name "gradle-launcher-*.jar" | head -n 1)
+          echo "Launcher JAR: $LAUNCHER_JAR"
+          chmod +x ./gradlew
+          GRADLE_USER_HOME="$HOME/.gradle" ./gradlew assembleDebug --stacktrace
+
+      - name: APK faylni yuklash (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: JurnalAsistent-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
